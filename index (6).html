@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>09 / 04</title>
+<meta name="claude:search" content="Regalo de aniversario de pareja: clave con fecha, sobre con sello, historia en capítulos deslizables, lirio que se dibuja, carta y contador en vivo. Estilo oscuro vino y crema.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1c0a12;--vino:#7d1f3d;--crema:#f6e9da;--rosa:#e79aa8;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--crema);font:500 1.25rem/1.5 "Cormorant Garamond",Georgia,serif;text-align:center}
+section{display:none;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:18px;animation:in .9s ease}
+section.on{display:flex}
+@keyframes in{from{opacity:0}}
+h1{font-size:3.6rem}h2{font-size:2.1rem;line-height:1.15;font-style:italic}
+button{font:inherit;color:var(--crema);background:none;border:1px solid #f6e9da44;cursor:pointer;touch-action:manipulation}
+#pad{display:grid;grid-template-columns:repeat(3,70px);gap:12px}
+#pad button{height:min(70px,10vh);border-radius:50%;font-size:1.7rem}
+#pad button:active{background:var(--vino)}
+#dots{letter-spacing:12px;font-size:1.6rem;color:var(--rosa)}
+.shake{animation:sh .45s}
+@keyframes sh{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+#env{width:min(82vw,330px);height:220px;background:var(--crema);border:0;border-radius:6px;position:relative;overflow:hidden;transition:transform .8s,opacity .8s}
+#env::before{content:"";position:absolute;inset:0 0 45%;background:#e8d5c0;clip-path:polygon(0 0,100% 0,50% 100%)}
+#seal{position:absolute;left:50%;top:55%;translate:-50% -50%;width:70px;height:70px;border-radius:50%;background:var(--vino);display:grid;place-items:center;font-style:italic;box-shadow:0 4px 12px #0006;transition:.5s}
+#env.open #seal{scale:2;opacity:0}
+#env.open{transform:translateY(40px) scale(1.1);opacity:0}
+#story{justify-content:stretch;gap:0}
+#track{flex:1;width:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#track article{min-width:100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px 34px}
+article svg{width:190px;height:150px}
+svg path{fill:none;stroke:var(--rosa);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.draw path{stroke-dashoffset:0;transition:stroke-dashoffset 2.2s ease .2s}
+article h2,article p{opacity:0;translate:0 14px;transition:1s .6s}
+article.draw h2,article.draw p{opacity:1;translate:0 0}
+article p{max-width:320px}
+.go{border-radius:40px;padding:12px 30px;background:var(--vino);border:0}
+#bar{padding:0 0 24px;color:var(--rosa);min-height:80px}
+#fin{display:none;overflow-y:auto;justify-content:flex-start;padding:28px 28px 48px}
+#fin.on{display:flex}
+#fin>*{flex-shrink:0}
+#lirio{width:180px;height:200px}
+#lirio path{transition-duration:3.5s}
+#letter{white-space:pre-wrap;text-align:left;max-width:360px;width:100%}
+#clock{font-variant-numeric:tabular-nums;font-size:1.5rem;color:var(--rosa)}
+</style>
+</head>
+<body>
+<section id="lock" class="on">
+  <h1>09 / 04</h1>
+  <p>Pon nuestra fecha para entrar</p>
+  <div id="dots">○○○○</div>
+  <div id="pad"></div>
+</section>
+
+<section id="sobre">
+  <h2>Para ti, amor</h2>
+  <button id="env" aria-label="Abrir el sobre"><span id="seal">Tú</span></button>
+  <p>toca el sello</p>
+</section>
+
+<section id="story">
+  <div id="track"></div>
+  <div id="bar">desliza</div>
+</section>
+
+<section id="fin">
+  <h2 id="lirio" style="height:auto;width:auto">Para ti</h2>
+  <div id="letter"></div>
+  <p>Juntos desde hace</p>
+  <div id="clock"></div>
+  <button class="go" id="mas">¿Vamos por más?</button>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+const show=id=>document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+
+let code='';
+const paint=()=>$('dots').textContent='●'.repeat(code.length)+'○'.repeat(4-code.length);
+[1,2,3,4,5,6,7,8,9,'',0,'⌫'].forEach(k=>{
+  const b=document.createElement('button');
+  b.textContent=k;if(k==='')b.style.visibility='hidden';
+  b.onclick=()=>{
+    if(k==='⌫')code=code.slice(0,-1);else if(code.length<4)code+=k;else return;
+    paint();
+    if(code.length<4)return;
+    setTimeout(()=>{
+      if(code==='0904')return show('sobre');
+      try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}
+      $('dots').classList.add('shake');
+      setTimeout(()=>{$('dots').classList.remove('shake');code='';paint()},500);
+    },200);
+  };
+  $('pad').appendChild(b);
+});
+
+const caps=[
+ ['Todo empezó con una publicación','2024, el colegio, y un mensaje tuyo por Insta. Parecía un mensaje cualquiera. Respondí sin imaginar que ahí empezaba lo más bonito que me iba a pasar.'],
+ ['Y llegó el “nosotros”','Hablamos, y hablamos, y cuando me di cuenta ya esperaba tus mensajes todo el día. En 2025 ya eras mi enamorada, y yo no me lo creía.'],
+ ['Tus cachetitos','Son mi debilidad oficial. Puedo estar renegando por cualquier cosa, los veo y se me olvida todo. No me hago responsable si te los aprieto.'],
+ ['Tus ojitos achinaditos','Se ven muy lindos cuando te ríes. Me gusta verte así, feliz.'],
+ ['Amo tu voz','Podría escucharte contarme cualquier cosa por horas. Y cuando te pones a hacer tus tonterías, me haces reír como nadie.'],
+ ['Y acá estamos','Con más ganas de cuidarnos y de seguir sumando momentos. Te elijo con todo.']
+];
+$('track').innerHTML=caps.map(([t,p])=>`<article><h2>${t}</h2><p>${p}</p></article>`).join('');
+const arts=[...$('track').children];
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.intersectionRatio<.6)return;
+  e.target.classList.add('draw');
+  const i=arts.indexOf(e.target);
+  if(i===5){$('bar').innerHTML='<button class="go">Lee tu carta</button>';$('bar').firstChild.onclick=finish}
+  else $('bar').textContent=`desliza · ${i+1} de 6`;
+}),{threshold:.6});
+$('env').onclick=()=>{
+  $('env').classList.add('open');
+  setTimeout(()=>{show('story');arts.forEach(a=>io.observe(a))},900);
+};
+
+const carta=`Amor:
+
+Amo tus cachetitos, tus ojitos achinados y amo tu voz. Amo hasta tus tonterías. En serio, amo todo de ti.
+
+No soy perfecto. Pero quiero seguir aprendiendo contigo, escucharte más y estar ahí en tus días buenos y en los feos.
+
+Gracias por haberme escrito ese día. Y gracias por estar aquí.
+
+A veces me pongo a pensar que todo empezó por una publicación, y me da risa. Si no me escribías, capaz nos seguíamos cruzando en el colegio sin saber todo lo que nos estábamos perdiendo.
+
+Contigo he aprendido que querer a alguien también es tener paciencia y cuidar los detalles. Quiero que te sientas tranquila conmigo, que puedas contarme lo que sea y que sepas que te voy a escuchar.
+
+Quiero más tardes riendo por tonterías, más conversaciones largas y más fechas para celebrar contigo. No sé todo lo que viene, pero sí sé que me hace feliz vivirlo a tu lado.
+
+Feliz aniversario, amor.
+
+Te amo muchísimo.
+Nico`;
+let started=false;
+function finish(){
+  if(started)return;started=true;
+  show('fin');
+  setTimeout(()=>$('lirio').classList.add('draw'),200);
+  const from=new Date('2026-06-09T00:00:00'); /* 9 abril + 2 meses de pausa */
+  const tick=()=>{
+    const s=Math.max(0,Math.floor((Date.now()-from)/1000));
+    $('clock').textContent=`${s/86400|0} d  ${s/3600%24|0} h  ${s/60%60|0} m  ${s%60} s`;
+  };
+  tick();setInterval(tick,1000);
+  const ch=Array.from(carta);let i=0;
+  (function type(){if(i<ch.length){$('letter').textContent+=ch[i++];setTimeout(type,45)}})();
+}
+$('mas').onclick=()=>$('mas').textContent='Yo ya dije que sí';
+</script>
+</body>
+</html>
